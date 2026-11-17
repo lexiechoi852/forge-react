@@ -12,12 +12,12 @@
   --color-text-secondary: #79716b;
   --color-text-mute: #a6a09b;
 
-  --color-page: #FAFAF9;
-  --color-surface: #FFFFFF;
-  --color-background-primary: #F5F5F4;
-  --color-background-secondary: #0C0A09;
+  --color-page: #fafaf9;
+  --color-surface: #ffffff;
+  --color-background-primary: #f5f5f4;
+  --color-background-secondary: #0c0a09;
 
-  --color-border: #E7E5E4;
+  --color-border: #e7e5e4;
 }
 
 @layer base {
