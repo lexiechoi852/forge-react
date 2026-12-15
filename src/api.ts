@@ -87,13 +87,48 @@ export type Workout = {
   exercises: WorkoutExercise[];
 };
 
+export type WorkoutSetCreate = {
+  reps: number | null;
+  duration: number | null;
+  weight_kg: number | null;
+};
+
+export type WorkoutExerciseCreate = {
+  exercise_id: string;
+  load_type: LoadType | null;
+  notes: string | null;
+  sets: WorkoutSetCreate[];
+};
+
+export type WorkoutCreate = {
+  date: string;
+  activity_type: ActivityType;
+  notes: string | null;
+  exercises: WorkoutExerciseCreate[];
+};
+
 export class ApiError extends Error {
   readonly status: number;
+  /** The server's own explanation, when it sent one as text (e.g. a 422 rule message). */
+  readonly detail: string | null;
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, detail: string | null = null) {
     super(message);
     this.status = status;
+    this.detail = detail;
   }
+}
+
+async function readDetail(response: Response): Promise<string | null> {
+  try {
+    const body: unknown = await response.json();
+    if (typeof body === "object" && body !== null && "detail" in body) {
+      return typeof body.detail === "string" ? body.detail : null;
+    }
+  } catch {
+    // Not JSON; there is no detail to show.
+  }
+  return null;
 }
 
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
@@ -108,7 +143,11 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
 
   const response = await fetch(`${apiUrl}${path}`, { ...init, headers });
   if (!response.ok) {
-    throw new ApiError(response.status, `Request failed (${response.status}).`);
+    throw new ApiError(
+      response.status,
+      `Request failed (${response.status}).`,
+      await readDetail(response),
+    );
   }
   return (await response.json()) as T;
 }

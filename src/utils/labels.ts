@@ -1,4 +1,10 @@
-import type { LoadType, MuscleGroup, TrackingType } from "../api";
+import type { ActivityType, LoadType, MuscleGroup, TrackingType } from "../api";
+
+export const activityLabels: Record<ActivityType, string> = {
+  strength_training: "Strength training",
+  bouldering: "Bouldering",
+  badminton: "Badminton",
+};
 
 export const trackingLabels: Record<TrackingType, string> = {
   reps: "Reps",

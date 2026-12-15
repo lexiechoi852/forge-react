@@ -2,14 +2,9 @@ import { useEffect, useState } from "react";
 import { format, parseISO } from "date-fns";
 import { ChevronRight } from "lucide-react";
 
-import { apiFetch, type ActivityType, type Workout } from "../api";
+import { apiFetch, type Workout } from "../api";
 import { formatCount } from "../utils/format";
-
-const activityLabels: Record<ActivityType, string> = {
-  strength_training: "Strength training",
-  bouldering: "Bouldering",
-  badminton: "Badminton",
-};
+import { activityLabels } from "../utils/labels";
 
 type WorkoutsState =
   | { status: "loading" }

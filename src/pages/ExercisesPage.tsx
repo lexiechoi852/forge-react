@@ -1,38 +1,13 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
-import { apiFetch, type ExerciseFamily, type Variation } from "../api";
+import type { ExerciseFamily, Variation } from "../api";
 import { BodyMap } from "../components/BodyMap";
+import { useExerciseFamilies } from "../hooks/useExerciseFamilies";
 import { formatCount } from "../utils/format";
 import { listMuscles, loadLabels, trackingLabels } from "../utils/labels";
 
-type FamiliesState =
-  | { status: "loading" }
-  | { status: "error" }
-  | { status: "ready"; families: ExerciseFamily[] };
-
 export function ExercisesPage() {
-  const [state, setState] = useState<FamiliesState>({ status: "loading" });
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    let ignore = false;
-    apiFetch<ExerciseFamily[]>("/exercise-families").then(
-      (families) => {
-        if (!ignore) setState({ status: "ready", families });
-      },
-      () => {
-        if (!ignore) setState({ status: "error" });
-      },
-    );
-    return () => {
-      ignore = true;
-    };
-  }, [attempt]);
-
-  function retry() {
-    setState({ status: "loading" });
-    setAttempt(attempt + 1);
-  }
+  const { state, retry } = useExerciseFamilies();
 
   const variationCount =
     state.status === "ready"

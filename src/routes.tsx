@@ -6,6 +6,7 @@ import { ExercisesPage } from "./pages/ExercisesPage";
 import { HistoryPage } from "./pages/HistoryPage";
 import { SignInPage } from "./pages/SignInPage";
 import { SignUpPage } from "./pages/SignUpPage";
+import { WorkoutPage } from "./pages/WorkoutPage";
 
 const router = createBrowserRouter([
   {
@@ -25,6 +26,7 @@ const router = createBrowserRouter([
           { index: true, element: <Navigate to="/dashboard" replace /> },
           { path: "dashboard", element: <DashboardPage /> },
           { path: "workouts", element: <HistoryPage /> },
+          { path: "workouts/new", element: <WorkoutPage /> },
           { path: "exercises", element: <ExercisesPage /> },
         ],
       },
