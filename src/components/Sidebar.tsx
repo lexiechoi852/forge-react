@@ -1,4 +1,6 @@
+import { LogOut } from "lucide-react";
 import { NavLink } from "react-router";
+import { authClient } from "../auth";
 import { navigationItems } from "../navigation";
 
 export function Sidebar() {
@@ -29,6 +31,14 @@ export function Sidebar() {
           <p className="mt-2 text-2xl font-bold">3 workouts</p>
           <p className="mt-1 text-sm text-stone-300">Keep showing up.</p>
         </section>
+        <button
+          type="button"
+          onClick={() => void authClient.signOut()}
+          className="mt-3 flex h-12 cursor-pointer items-center gap-3 rounded-xl px-4 text-sm font-medium text-stone-600 hover:bg-stone-100"
+        >
+          <LogOut size={18} aria-hidden="true" />
+          Sign out
+        </button>
       </aside>
   );
 }

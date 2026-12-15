@@ -1,4 +1,6 @@
+import { LogOut } from "lucide-react";
 import { NavLink } from "react-router";
+import { authClient } from "../auth";
 import { navigationItems } from "../navigation";
 
 export function BottomNav() {
@@ -26,6 +28,16 @@ export function BottomNav() {
           )}
         </NavLink>
       ))}
+      <button
+        type="button"
+        onClick={() => void authClient.signOut()}
+        className="flex flex-1 cursor-pointer flex-col items-center gap-1 py-1 text-xs text-gray-400"
+      >
+        <span className="rounded-lg py-1.5 px-3">
+          <LogOut size={18} aria-hidden="true" />
+        </span>
+        <span>Sign out</span>
+      </button>
     </nav>
   );
 }

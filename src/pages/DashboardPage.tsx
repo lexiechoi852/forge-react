@@ -3,23 +3,27 @@ import Avatar from "boring-avatars";
 import { Link } from "react-router";
 import { ChevronRight, Dot, Plus } from "lucide-react";
 
+import { authClient } from "../auth";
 import { formatCount } from "../utils/format";
 import { getGreeting } from "../utils/greetings";
 
 export function DashboardPage() {
+  const { data } = authClient.useSession();
+  const firstName = data?.user.name.split(" ")[0] || "there";
+
   return (
     <div className="flex flex-col gap-4">
       <header className="flex items-end">
         <div className="flex flex-col gap-2 min-w-0 flex-1">
           <p className="text-text-secondary">{format(new Date(), "EEE, MMM d, yyyy")}</p>
           <p className="text-text-primary text-2xl sm:text-3xl font-bold">
-            {getGreeting()}, Stranger
+            {getGreeting()}, {firstName}
           </p>
         </div>
         <div className="size-11 shrink-0 overflow-hidden rounded-full">
           <Avatar
             size={44}
-            name="Stranger"
+            name={data?.user.id ?? ""}
             colors={["#f1d989", "#3e3932", "#0fbab7", "#000c0c", "#e2e3a9"]}
             variant="beam"
           />
