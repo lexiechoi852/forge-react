@@ -16,11 +16,13 @@
 - Never overwrite user data or run destructive database operations.
 - Ask for approval before changing application source code.
 - Review potential regression risks before implementing changes.
-- Keep secrets out of source, documentation, logs, and command output. Use only `.env.example` for configuration names and descriptions.
+- Keep secrets out of source, documentation, logs, and command output. Use only `.env.sample` for configuration names and descriptions.
 - The current workspace is a React, TypeScript, Vite, Tailwind CSS, and React Router frontend with Neon Auth wiring. Do not assume a backend is present; verify its repository and API contract before integrating.
 
 ## Commit Message Guidance
 
-- When asked to generate a commit message, provide a concise subject followed by a short descriptive body; do not return only a one-line subject.
+- Start the subject with a prefix that matches the main purpose of the staged changes, using the format `<type>: <concise subject>`.
+- Use `feat` for new functionality, `fix` for bug fixes, `chore` for routine maintenance, and `docs` for documentation changes.
+- Always include a short descriptive body.
 - Keep the body to one or two brief sentences or bullets that summarize the main changes and their purpose, based on the staged diff.
 - Use a blank line between the subject and body. Do not include a body for unrelated details or speculate beyond the diff.
