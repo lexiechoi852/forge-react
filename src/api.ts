@@ -10,6 +10,52 @@ export type ActivityType = "strength_training" | "bouldering" | "badminton";
 
 export type TrackingType = "reps" | "duration";
 
+export type LoadType =
+  | "bodyweight"
+  | "barbell"
+  | "dumbbell"
+  | "kettlebell"
+  | "machine"
+  | "cable"
+  | "band";
+
+export type MuscleGroup =
+  | "quads"
+  | "glutes"
+  | "hamstrings"
+  | "adductors"
+  | "calves"
+  | "core"
+  | "lower_back"
+  | "upper_back"
+  | "lats"
+  | "chest"
+  | "shoulders"
+  | "biceps"
+  | "triceps"
+  | "forearms";
+
+/** One way to do a movement, from GET /exercise-families. */
+export type Variation = {
+  id: string;
+  name: string;
+  description: string | null;
+  tracking_type: TrackingType;
+  /** True for your own variations, false for the built-in catalog. */
+  is_custom: boolean;
+  /** Allowed equipment; the first is the default. */
+  load_types: LoadType[];
+  primary_muscles: MuscleGroup[];
+  secondary_muscles: MuscleGroup[];
+};
+
+export type ExerciseFamily = {
+  id: string;
+  name: string;
+  description: string | null;
+  variations: Variation[];
+};
+
 export type Exercise = {
   id: string;
   name: string;
@@ -19,13 +65,16 @@ export type Exercise = {
 
 export type WorkoutSet = {
   id: string;
+  position: number;
   reps: number | null;
   duration: number | null;
+  weight_kg: number | null;
 };
 
 export type WorkoutExercise = {
   id: string;
   notes: string | null;
+  load_type: LoadType | null;
   exercise: Exercise;
   sets: WorkoutSet[];
 };
