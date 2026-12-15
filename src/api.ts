@@ -8,12 +8,34 @@ if (!apiUrl) {
 
 export type ActivityType = "strength_training" | "bouldering" | "badminton";
 
+export type TrackingType = "reps" | "duration";
+
+export type Exercise = {
+  id: string;
+  name: string;
+  description: string | null;
+  tracking_type: TrackingType;
+};
+
+export type WorkoutSet = {
+  id: string;
+  reps: number | null;
+  duration: number | null;
+};
+
+export type WorkoutExercise = {
+  id: string;
+  notes: string | null;
+  exercise: Exercise;
+  sets: WorkoutSet[];
+};
+
 export type Workout = {
   id: string;
   date: string;
   notes: string | null;
   activity_type: ActivityType;
-  user_id: string;
+  exercises: WorkoutExercise[];
 };
 
 export class ApiError extends Error {

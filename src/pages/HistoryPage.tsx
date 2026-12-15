@@ -95,7 +95,12 @@ export function HistoryPage() {
                     {format(parseISO(workout.date), "EEE, MMM d, yyyy")}
                   </h3>
                   <p className="mt-1 text-sm text-text-secondary">
-                    {activityLabels[workout.activity_type]}
+                    {activityLabels[workout.activity_type]} •{" "}
+                    {formatCount(workout.exercises.length, "exercise")} •{" "}
+                    {formatCount(
+                      workout.exercises.reduce((total, entry) => total + entry.sets.length, 0),
+                      "set",
+                    )}
                   </p>
                 </div>
                 <button
