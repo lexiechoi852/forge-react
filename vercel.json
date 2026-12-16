@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
-    { "source": "/neon-auth/:path*", "destination": "https://ep-raspy-bar-beq7pneb.neonauth.c-9.us-east-2.aws.neon.tech/neondb/auth/:path*" },
+    { "source": "/neon-auth/:path*", "destination": "/api/neon-auth?path=:path*" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
