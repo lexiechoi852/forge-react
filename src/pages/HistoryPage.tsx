@@ -1,39 +1,12 @@
-import { useEffect, useState } from "react";
 import { format, parseISO } from "date-fns";
 import { ChevronRight } from "lucide-react";
 
-import { apiFetch, type Workout } from "../api";
+import { useWorkouts } from "../hooks/useWorkouts";
 import { formatCount } from "../utils/format";
 import { activityLabels } from "../utils/labels";
 
-type WorkoutsState =
-  | { status: "loading" }
-  | { status: "error" }
-  | { status: "ready"; workouts: Workout[] };
-
 export function HistoryPage() {
-  const [state, setState] = useState<WorkoutsState>({ status: "loading" });
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    let ignore = false;
-    apiFetch<Workout[]>("/workouts").then(
-      (workouts) => {
-        if (!ignore) setState({ status: "ready", workouts });
-      },
-      () => {
-        if (!ignore) setState({ status: "error" });
-      },
-    );
-    return () => {
-      ignore = true;
-    };
-  }, [attempt]);
-
-  function retry() {
-    setState({ status: "loading" });
-    setAttempt(attempt + 1);
-  }
+  const { state, retry } = useWorkouts();
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
