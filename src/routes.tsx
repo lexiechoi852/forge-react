@@ -6,6 +6,7 @@ import { ExercisesPage } from "./pages/ExercisesPage";
 import { HistoryPage } from "./pages/HistoryPage";
 import { SignInPage } from "./pages/SignInPage";
 import { SignUpPage } from "./pages/SignUpPage";
+import { WorkoutDetailPage } from "./pages/WorkoutDetailPage";
 import { WorkoutPage } from "./pages/WorkoutPage";
 
 const router = createBrowserRouter([
@@ -27,6 +28,7 @@ const router = createBrowserRouter([
           { path: "dashboard", element: <DashboardPage /> },
           { path: "workouts", element: <HistoryPage /> },
           { path: "workouts/new", element: <WorkoutPage /> },
+          { path: "workouts/:workoutId", element: <WorkoutDetailPage /> },
           { path: "exercises", element: <ExercisesPage /> },
         ],
       },

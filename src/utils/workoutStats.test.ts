@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Workout, WorkoutExercise } from "../api";
-import { countSets, weeklySummary, workoutsThisWeek } from "./workoutStats";
+import { countSets, describeSet, weeklySummary, workoutsThisWeek } from "./workoutStats";
 
 function exercise(setCount: number): WorkoutExercise {
   return {
@@ -106,5 +106,31 @@ describe("weeklySummary", () => {
 
   it("is all zeros with no workouts", () => {
     expect(weeklySummary([], wednesday)).toEqual({ workouts: 0, exercises: 0 });
+  });
+});
+
+describe("describeSet", () => {
+  const set = { id: "s", position: 1, reps: null, duration: null, weight_kg: null };
+
+  it("shows reps and the weight lifted", () => {
+    expect(describeSet({ ...set, reps: 5, weight_kg: 60 }, "barbell")).toBe("5 reps · 60 kg");
+  });
+
+  it("keeps decimal weights as entered", () => {
+    expect(describeSet({ ...set, reps: 8, weight_kg: 22.5 }, "dumbbell")).toBe("8 reps · 22.5 kg");
+  });
+
+  it("shows bodyweight weight as added load", () => {
+    expect(describeSet({ ...set, reps: 8, weight_kg: 10 }, "bodyweight")).toBe("8 reps · +10 kg");
+  });
+
+  it("leaves the weight out when none or zero was logged", () => {
+    expect(describeSet({ ...set, reps: 1 }, "bodyweight")).toBe("1 rep");
+    expect(describeSet({ ...set, reps: 12, weight_kg: 0 }, "bodyweight")).toBe("12 reps");
+  });
+
+  it("shows a timed set in seconds", () => {
+    expect(describeSet({ ...set, duration: 45 }, "bodyweight")).toBe("45 s");
+    expect(describeSet({ ...set, duration: 30, weight_kg: 5 }, "bodyweight")).toBe("30 s · +5 kg");
   });
 });

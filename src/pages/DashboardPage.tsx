@@ -145,7 +145,7 @@ function RecentWorkouts({ workouts }: { workouts: Workout[] }) {
       {workouts.map((workout) => (
         <Link
           key={workout.id}
-          to="/workouts"
+          to={`/workouts/${workout.id}`}
           className="group block rounded-2xl border border-border
             bg-surface p-4
             transition-colors duration-200

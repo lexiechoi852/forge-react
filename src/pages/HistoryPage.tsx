@@ -1,9 +1,11 @@
 import { format, parseISO } from "date-fns";
 import { ChevronRight } from "lucide-react";
+import { Link } from "react-router";
 
 import { useWorkouts } from "../hooks/useWorkouts";
 import { formatCount } from "../utils/format";
 import { activityLabels } from "../utils/labels";
+import { countSets } from "../utils/workoutStats";
 
 export function HistoryPage() {
   const { state, retry } = useWorkouts();
@@ -56,7 +58,11 @@ export function HistoryPage() {
           </div>
 
           {state.workouts.map((workout) => (
-            <article key={workout.id} className="rounded-2xl border border-border bg-surface p-4">
+            <Link
+              key={workout.id}
+              to={`/workouts/${workout.id}`}
+              className="block rounded-2xl border border-border bg-surface p-4 transition-colors hover:border-stone-300 hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-hover"
+            >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <h3 className="font-semibold">
@@ -65,26 +71,22 @@ export function HistoryPage() {
                   <p className="mt-1 text-sm text-text-secondary">
                     {activityLabels[workout.activity_type]} •{" "}
                     {formatCount(workout.exercises.length, "exercise")} •{" "}
-                    {formatCount(
-                      workout.exercises.reduce((total, entry) => total + entry.sets.length, 0),
-                      "set",
-                    )}
+                    {formatCount(countSets(workout), "set")}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  aria-label="Open workout"
+                <span
+                  aria-hidden="true"
                   className="grid size-9 shrink-0 place-items-center rounded-full bg-background-primary text-text-secondary"
                 >
-                  <ChevronRight size={18} aria-hidden="true" />
-                </button>
+                  <ChevronRight size={18} />
+                </span>
               </div>
               {workout.notes && (
                 <p className="mt-3 border-t border-stone-100 pt-3 text-sm text-text-secondary">
                   {workout.notes}
                 </p>
               )}
-            </article>
+            </Link>
           ))}
         </section>
       )}
