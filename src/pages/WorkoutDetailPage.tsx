@@ -1,8 +1,9 @@
 import { format, parseISO } from "date-fns";
 import { ChevronLeft } from "lucide-react";
-import { Link, useParams } from "react-router";
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router";
 
-import type { Workout } from "../api";
+import { ApiError, apiDelete, type Workout } from "../api";
 import { useWorkout } from "../hooks/useWorkout";
 import { formatCount } from "../utils/format";
 import { activityLabels, loadLabels } from "../utils/labels";
@@ -99,6 +100,91 @@ function WorkoutDetails({ workout }: { workout: Workout }) {
           {entry.notes && <p className="mt-2 text-sm text-text-secondary">{entry.notes}</p>}
         </section>
       ))}
+
+      <DeleteWorkout workoutId={workout.id} />
     </>
+  );
+}
+
+function DeleteWorkout({ workoutId }: { workoutId: string }) {
+  const navigate = useNavigate();
+  const [confirming, setConfirming] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState("");
+  const cancelRef = useRef<HTMLButtonElement>(null);
+
+  // Put focus on the safe choice when the question appears.
+  useEffect(() => {
+    if (confirming) cancelRef.current?.focus();
+  }, [confirming]);
+
+  async function confirmDelete() {
+    setDeleting(true);
+    setError("");
+    try {
+      await apiDelete(`/workouts/${encodeURIComponent(workoutId)}`);
+    } catch (caught) {
+      // 404: already gone (say, deleted in another tab), which is what was wanted.
+      if (!(caught instanceof ApiError && caught.status === 404)) {
+        setError(
+          (caught instanceof ApiError && caught.detail) || "The workout could not be deleted.",
+        );
+        setDeleting(false);
+        return;
+      }
+    }
+    // Replace, so Back does not return to a workout that no longer exists.
+    void navigate("/workouts", { replace: true });
+  }
+
+  if (!confirming) {
+    return (
+      <button
+        type="button"
+        onClick={() => setConfirming(true)}
+        className="w-fit cursor-pointer rounded-xl px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50"
+      >
+        Delete workout
+      </button>
+    );
+  }
+
+  return (
+    <div
+      role="group"
+      aria-labelledby="delete-workout-question"
+      className="flex flex-col gap-3 rounded-2xl border border-red-200 bg-red-50 p-4"
+    >
+      <p id="delete-workout-question" className="text-sm font-semibold text-red-900">
+        Delete this workout? Its exercises and sets are deleted too. This can't be undone.
+      </p>
+      {error && (
+        <p role="alert" className="text-sm text-red-800">
+          {error}
+        </p>
+      )}
+      <div className="flex gap-2">
+        <button
+          type="button"
+          onClick={() => void confirmDelete()}
+          disabled={deleting}
+          className="cursor-pointer rounded-xl bg-red-700 px-3 py-2 text-sm font-semibold text-white hover:bg-red-800 disabled:cursor-default disabled:opacity-60"
+        >
+          {deleting ? "Deleting…" : "Delete"}
+        </button>
+        <button
+          ref={cancelRef}
+          type="button"
+          onClick={() => {
+            setConfirming(false);
+            setError("");
+          }}
+          disabled={deleting}
+          className="cursor-pointer rounded-xl bg-white px-3 py-2 text-sm font-semibold text-text-primary"
+        >
+          Cancel
+        </button>
+      </div>
+    </div>
   );
 }

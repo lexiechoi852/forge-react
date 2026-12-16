@@ -149,6 +149,8 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
       await readDetail(response),
     );
   }
+  // 204 No Content (e.g. after a DELETE) has no body to read.
+  if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
 }
 
@@ -158,4 +160,8 @@ export function apiPost<T>(path: string, body: unknown): Promise<T> {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
+}
+
+export function apiDelete(path: string): Promise<void> {
+  return apiFetch<void>(path, { method: "DELETE" });
 }
