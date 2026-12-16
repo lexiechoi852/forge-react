@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import type { Variation } from "../api";
+import type { ExerciseFamily, Variation, Workout } from "../api";
 import {
   chooseVariation,
+  fromWorkout,
   newExercise,
   newSet,
   toWorkoutCreate,
@@ -140,5 +141,103 @@ describe("toWorkoutCreate", () => {
   it("sends blank notes as null", () => {
     const workout = draft([exerciseWith(backSquat, [{ reps: "5" }])]);
     expect(toWorkoutCreate(workout, variations).notes).toBeNull();
+  });
+});
+
+describe("fromWorkout", () => {
+  const families: ExerciseFamily[] = [
+    { id: "squat", name: "Squat", description: null, variations: [backSquat] },
+    { id: "core", name: "Core", description: null, variations: [highPlank] },
+  ];
+
+  const saved: Workout = {
+    id: "w1",
+    date: "2026-12-15",
+    notes: null,
+    activity_type: "bouldering",
+    exercises: [
+      {
+        id: "e1",
+        notes: "Knees out",
+        load_type: "barbell",
+        exercise: {
+          id: "back-squat",
+          name: "Back squat",
+          description: null,
+          tracking_type: "reps",
+        },
+        sets: [
+          { id: "s1", position: 1, reps: 5, duration: null, weight_kg: 60 },
+          { id: "s2", position: 2, reps: 3, duration: null, weight_kg: 22.5 },
+        ],
+      },
+      {
+        id: "e2",
+        notes: null,
+        load_type: null,
+        exercise: {
+          id: "high-plank",
+          name: "High plank",
+          description: null,
+          tracking_type: "duration",
+        },
+        sets: [{ id: "s3", position: 1, reps: null, duration: 45, weight_kg: null }],
+      },
+    ],
+  };
+
+  it("turns a saved workout into form text, finding each variation's family", () => {
+    const draft = fromWorkout(saved, families);
+
+    expect(draft).toMatchObject({ date: "2026-12-15", activityType: "bouldering", notes: "" });
+    const [squat, plank] = draft.exercises;
+    expect(squat).toMatchObject({
+      familyId: "squat",
+      variationId: "back-squat",
+      loadType: "barbell",
+    });
+    expect(squat.sets.map(({ reps, duration, weight }) => ({ reps, duration, weight }))).toEqual([
+      { reps: "5", duration: "", weight: "60" },
+      { reps: "3", duration: "", weight: "22.5" },
+    ]);
+    expect(plank.familyId).toBe("core");
+    expect(plank.sets[0]).toMatchObject({ reps: "", duration: "45", weight: "" });
+  });
+
+  it("leaves equipment that was never recorded empty instead of picking one", () => {
+    expect(fromWorkout(saved, families).exercises[1].loadType).toBe("");
+  });
+
+  it("gives every row its own key", () => {
+    const draft = fromWorkout(saved, families);
+    const keys = draft.exercises.flatMap((e) => [e.key, ...e.sets.map((s) => s.key)]);
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+
+  it("sends back what was saved when nothing is changed, exercise notes included", () => {
+    const body = toWorkoutCreate(fromWorkout(saved, families), variations);
+
+    expect(body).toEqual({
+      date: "2026-12-15",
+      activity_type: "bouldering",
+      notes: null,
+      exercises: [
+        {
+          exercise_id: "back-squat",
+          load_type: "barbell",
+          notes: "Knees out",
+          sets: [
+            { reps: 5, duration: null, weight_kg: 60 },
+            { reps: 3, duration: null, weight_kg: 22.5 },
+          ],
+        },
+        {
+          exercise_id: "high-plank",
+          load_type: null,
+          notes: null,
+          sets: [{ reps: null, duration: 45, weight_kg: null }],
+        },
+      ],
+    });
   });
 });

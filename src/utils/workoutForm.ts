@@ -1,4 +1,11 @@
-import type { ActivityType, LoadType, Variation, WorkoutCreate } from "../api";
+import type {
+  ActivityType,
+  ExerciseFamily,
+  LoadType,
+  Variation,
+  Workout,
+  WorkoutCreate,
+} from "../api";
 
 // The form keeps what the user typed as strings; numbers are made only when sending.
 
@@ -9,6 +16,8 @@ export type ExerciseDraft = {
   familyId: string;
   variationId: string;
   loadType: LoadType | "";
+  /** Not shown in the form; kept so that saving an edit does not erase it. */
+  notes: string | null;
   sets: SetDraft[];
 };
 
@@ -35,6 +44,7 @@ export function newExercise(): ExerciseDraft {
     familyId: "",
     variationId: "",
     loadType: "",
+    notes: null,
     sets: [newSet()],
   };
 }
@@ -84,7 +94,7 @@ export function validateWorkout(
   return null;
 }
 
-/** The POST /workouts body. Call only after validateWorkout returned null. */
+/** The body for POST /workouts and PUT /workouts/{id}. Call only after validateWorkout returned null. */
 export function toWorkoutCreate(
   workout: WorkoutDraft,
   variations: Map<string, Variation>,
@@ -98,7 +108,7 @@ export function toWorkoutCreate(
       return {
         exercise_id: exercise.variationId,
         load_type: exercise.loadType || null,
-        notes: null,
+        notes: exercise.notes,
         sets: exercise.sets.map((set) => ({
           reps: tracksReps ? Number(set.reps) : null,
           duration: tracksReps ? null : Number(set.duration),
@@ -106,5 +116,35 @@ export function toWorkoutCreate(
         })),
       };
     }),
+  };
+}
+
+function toText(value: number | null) {
+  return value === null ? "" : String(value);
+}
+
+/** A saved workout as a form draft, for editing. */
+export function fromWorkout(workout: Workout, families: ExerciseFamily[]): WorkoutDraft {
+  const familyOf = new Map(
+    families.flatMap((family) => family.variations.map((v) => [v.id, family.id])),
+  );
+  return {
+    date: workout.date,
+    activityType: workout.activity_type,
+    notes: workout.notes ?? "",
+    exercises: workout.exercises.map((exercise) => ({
+      key: crypto.randomUUID(),
+      familyId: familyOf.get(exercise.exercise.id) ?? "",
+      variationId: exercise.exercise.id,
+      // Left empty when it was never recorded; the form shows "Not recorded".
+      loadType: exercise.load_type ?? "",
+      notes: exercise.notes,
+      sets: exercise.sets.map((set) => ({
+        key: crypto.randomUUID(),
+        reps: toText(set.reps),
+        duration: toText(set.duration),
+        weight: toText(set.weight_kg),
+      })),
+    })),
   };
 }

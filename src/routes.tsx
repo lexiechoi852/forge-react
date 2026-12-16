@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate } from "react-router";
 import App from "./App";
 import { AuthGate } from "./components/AuthGate";
 import { DashboardPage } from "./pages/DashboardPage";
+import { EditWorkoutPage } from "./pages/EditWorkoutPage";
 import { ExercisesPage } from "./pages/ExercisesPage";
 import { HistoryPage } from "./pages/HistoryPage";
 import { SignInPage } from "./pages/SignInPage";
@@ -29,6 +30,7 @@ const router = createBrowserRouter([
           { path: "workouts", element: <HistoryPage /> },
           { path: "workouts/new", element: <WorkoutPage /> },
           { path: "workouts/:workoutId", element: <WorkoutDetailPage /> },
+          { path: "workouts/:workoutId/edit", element: <EditWorkoutPage /> },
           { path: "exercises", element: <ExercisesPage /> },
         ],
       },

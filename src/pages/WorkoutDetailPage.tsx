@@ -1,5 +1,5 @@
 import { format, parseISO } from "date-fns";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, Pencil } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 
@@ -62,15 +62,24 @@ export function WorkoutDetailPage() {
 function WorkoutDetails({ workout }: { workout: Workout }) {
   return (
     <>
-      <header>
-        <p className="text-sm text-text-secondary">
-          {activityLabels[workout.activity_type]} •{" "}
-          {formatCount(workout.exercises.length, "exercise")} •{" "}
-          {formatCount(countSets(workout), "set")}
-        </p>
-        <h1 className="mt-1 text-3xl font-bold tracking-tight">
-          {format(parseISO(workout.date), "EEE, MMM d, yyyy")}
-        </h1>
+      <header className="flex items-start justify-between gap-4">
+        <div>
+          <p className="text-sm text-text-secondary">
+            {activityLabels[workout.activity_type]} •{" "}
+            {formatCount(workout.exercises.length, "exercise")} •{" "}
+            {formatCount(countSets(workout), "set")}
+          </p>
+          <h1 className="mt-1 text-3xl font-bold tracking-tight">
+            {format(parseISO(workout.date), "EEE, MMM d, yyyy")}
+          </h1>
+        </div>
+        <Link
+          to={`/workouts/${encodeURIComponent(workout.id)}/edit`}
+          className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-background-primary px-3 py-2 text-sm font-semibold"
+        >
+          <Pencil size={16} aria-hidden="true" />
+          Edit
+        </Link>
       </header>
 
       {workout.notes && (

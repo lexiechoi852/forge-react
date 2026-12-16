@@ -349,6 +349,8 @@ function ExerciseFields({
                 Choose a variation first
               </option>
             )}
+            {/* Older entries have no equipment; keep it that way until the user picks one. */}
+            {variation && exercise.loadType === "" && <option value="">Not recorded</option>}
             {variation?.load_types.map((load) => (
               <option key={load} value={load}>
                 {loadLabels[load]}
