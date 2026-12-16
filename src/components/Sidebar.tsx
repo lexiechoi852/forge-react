@@ -7,10 +7,11 @@ export function Sidebar() {
     return (
       <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col border-r border-stone-200 bg-white p-5 md:flex">
         <nav aria-label="Main navigation" className="mt-10 flex flex-col gap-2">
-          {navigationItems.map(({ to, label, icon: Icon }) => (
+          {navigationItems.map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
               to={to}
+              end={end}
               className={({ isActive }) =>
                 `flex h-12 items-center gap-3 rounded-xl px-4 text-sm font-medium ${
                   isActive

@@ -6,10 +6,11 @@ import { navigationItems } from "../navigation";
 export function BottomNav() {
   return (
     <nav className="fixed inset-x-0 bottom-0 flex border-t border-gray-100 bg-white px-2 py-1">
-      {navigationItems.map(({ to, label, icon: Icon }) => (
+      {navigationItems.map(({ to, label, icon: Icon, end }) => (
         <NavLink
           key={to}
           to={to}
+          end={end}
           className="flex flex-1 flex-col items-center gap-1 py-1 text-xs"
         >
           {({ isActive }) => (
