@@ -1,15 +1,22 @@
-import { format } from "date-fns";
+import { format, parseISO } from "date-fns";
 import Avatar from "boring-avatars";
 import { Link } from "react-router";
 import { ChevronRight, Dot, Plus } from "lucide-react";
 
+import type { Workout } from "../api";
 import { authClient } from "../auth";
+import { useWorkouts } from "../hooks/useWorkouts";
 import { formatCount } from "../utils/format";
 import { getGreeting } from "../utils/greetings";
+import { activityLabels } from "../utils/labels";
+import { countSets, weeklySummary } from "../utils/workoutStats";
+
+const RECENT_LIMIT = 3;
 
 export function DashboardPage() {
   const { data } = authClient.useSession();
   const firstName = data?.user.name.split(" ")[0] || "there";
+  const { state, retry } = useWorkouts();
 
   return (
     <div className="flex flex-col gap-4">
@@ -60,27 +67,85 @@ export function DashboardPage() {
         </Link>
       </section>
 
-      <section className="bg-white p-4 rounded-3xl flex items-end gap-2 border border-border">
-        <div className="flex flex-col gap-2 flex-1">
-          <p className="text-text-mute text-xs font-bold tracking-widest">WEEKLY ACTIVITY</p>
-          <p className="text-text-primary text-xl font-bold">{formatCount(3, "workout")}</p>
-          <p className="text-text-secondary text-sm">{formatCount(19, "exercise")} logged</p>
-        </div>
-        <div></div>
-      </section>
+      {state.status === "loading" && (
+        <p aria-busy="true" className="mx-2 text-sm text-text-secondary">
+          Loading your workouts…
+        </p>
+      )}
 
-      <section className="flex flex-col gap-2">
-        <div className="flex items-center justify-between mb-2 mx-2">
-          <h2 className="text-text-primary text-lg font-bold">Recent workouts</h2>
-          <Link
-            to="/workouts"
-            className="p-2 rounded-xl text-text-secondary text-sm font-semibold hover:text-text-primary hover:bg-background-primary"
+      {state.status === "error" && (
+        <div
+          role="alert"
+          className="flex flex-col items-start gap-3 rounded-2xl border border-border bg-surface p-4"
+        >
+          <p className="text-sm text-text-secondary">Your workouts could not be loaded.</p>
+          <button
+            type="button"
+            onClick={retry}
+            className="cursor-pointer rounded-xl bg-background-primary px-3 py-2 text-sm font-semibold"
           >
-            View All
-          </Link>
+            Try again
+          </button>
         </div>
+      )}
+
+      {state.status === "ready" && (
+        <>
+          <WeeklyActivity workouts={state.workouts} today={state.fetchedAt} />
+          <RecentWorkouts workouts={state.workouts.slice(0, RECENT_LIMIT)} />
+        </>
+      )}
+    </div>
+  );
+}
+
+function WeeklyActivity({ workouts, today }: { workouts: Workout[]; today: Date }) {
+  const summary = weeklySummary(workouts, today);
+
+  return (
+    <section className="bg-white p-4 rounded-3xl flex items-end gap-2 border border-border">
+      <div className="flex flex-col gap-2 flex-1">
+        <p className="text-text-mute text-xs font-bold tracking-widest">WEEKLY ACTIVITY</p>
+        <p className="text-text-primary text-xl font-bold">
+          {formatCount(summary.workouts, "workout")}
+        </p>
+        <p className="text-text-secondary text-sm">
+          {formatCount(summary.exercises, "exercise")} logged
+        </p>
+      </div>
+    </section>
+  );
+}
+
+function RecentWorkouts({ workouts }: { workouts: Workout[] }) {
+  return (
+    <section className="flex flex-col gap-2">
+      <div className="flex items-center justify-between mb-2 mx-2">
+        <h2 className="text-text-primary text-lg font-bold">Recent workouts</h2>
         <Link
-          to={`/workouts/`}
+          to="/workouts"
+          className="p-2 rounded-xl text-text-secondary text-sm font-semibold hover:text-text-primary hover:bg-background-primary"
+        >
+          View All
+        </Link>
+      </div>
+
+      {workouts.length === 0 && (
+        <div className="rounded-2xl border border-border bg-surface p-6 text-center">
+          <p className="font-semibold">No workouts yet</p>
+          <p className="mt-1 text-sm text-text-secondary">
+            <Link to="/workouts/new" className="font-semibold text-text-primary underline">
+              Log your first workout
+            </Link>{" "}
+            and it will show up here.
+          </p>
+        </div>
+      )}
+
+      {workouts.map((workout) => (
+        <Link
+          key={workout.id}
+          to="/workouts"
           className="group block rounded-2xl border border-border
             bg-surface p-4
             transition-colors duration-200
@@ -94,14 +159,14 @@ export function DashboardPage() {
           <div className="flex justify-between mb-1">
             <div className="flex flex-col">
               <p className="text-text-primary font-semibold">
-                {format("10/23/2026", "EEE, MMM d, yyyy")}
+                {format(parseISO(workout.date), "EEE, MMM d, yyyy")}
               </p>
-              <div className="flex items-center text-text-secondary text-sm">
-                <p>{formatCount(3, "exercise")}</p>
-                <span>
-                  <Dot />
-                </span>
-                <p>{formatCount(8, "rep")}</p>
+              <div className="flex flex-wrap items-center text-text-secondary text-sm">
+                <p>{activityLabels[workout.activity_type]}</p>
+                <Dot aria-hidden="true" />
+                <p>{formatCount(workout.exercises.length, "exercise")}</p>
+                <Dot aria-hidden="true" />
+                <p>{formatCount(countSets(workout), "set")}</p>
               </div>
             </div>
             <div
@@ -113,15 +178,16 @@ export function DashboardPage() {
             >
               <ChevronRight
                 size={16}
+                aria-hidden="true"
                 className="transition-transform duration-200
                   group-hover:translate-x-0.5
                 group-hover:text-text-primary"
               />
             </div>
           </div>
-          <p className="text-text-secondary text-sm">Felt strong today. </p>
+          {workout.notes && <p className="text-text-secondary text-sm">{workout.notes}</p>}
         </Link>
-      </section>
-    </div>
+      ))}
+    </section>
   );
 }

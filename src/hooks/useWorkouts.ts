@@ -5,7 +5,8 @@ import { apiFetch, type Workout } from "../api";
 export type WorkoutsState =
   | { status: "loading" }
   | { status: "error" }
-  | { status: "ready"; workouts: Workout[] };
+  /** fetchedAt: when these workouts arrived, a fixed "now" for date maths. */
+  | { status: "ready"; workouts: Workout[]; fetchedAt: Date };
 
 /**
  * Loads your workouts, newest first, with a retry.
@@ -21,7 +22,7 @@ export function useWorkouts(reloadKey?: unknown) {
     let ignore = false;
     apiFetch<Workout[]>("/workouts").then(
       (workouts) => {
-        if (!ignore) setState({ status: "ready", workouts });
+        if (!ignore) setState({ status: "ready", workouts, fetchedAt: new Date() });
       },
       () => {
         if (!ignore) setState({ status: "error" });

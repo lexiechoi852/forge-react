@@ -1,9 +1,19 @@
 import { LogOut } from "lucide-react";
-import { NavLink } from "react-router";
+import { NavLink, useLocation } from "react-router";
 import { authClient } from "../auth";
+import { useWorkouts } from "../hooks/useWorkouts";
 import { navigationItems } from "../navigation";
+import { formatCount } from "../utils/format";
+import { weeklySummary } from "../utils/workoutStats";
 
 export function Sidebar() {
+    // The sidebar stays on screen between pages, so refetch on every page
+    // change; a workout logged a moment ago then counts.
+    const { pathname } = useLocation();
+    const { state } = useWorkouts(pathname);
+    const thisWeek =
+      state.status === "ready" ? weeklySummary(state.workouts, state.fetchedAt) : null;
+
     return (
       <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col border-r border-stone-200 bg-white p-5 md:flex">
         <nav aria-label="Main navigation" className="mt-10 flex flex-col gap-2">
@@ -29,7 +39,9 @@ export function Sidebar() {
           <h2 className="text-xs font-semibold uppercase text-lime-400 tracking-widest">
             This week
           </h2>
-          <p className="mt-2 text-2xl font-bold">3 workouts</p>
+          {thisWeek && (
+            <p className="mt-2 text-2xl font-bold">{formatCount(thisWeek.workouts, "workout")}</p>
+          )}
           <p className="mt-1 text-sm text-stone-300">Keep showing up.</p>
         </section>
         <button
