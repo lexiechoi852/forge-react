@@ -7,7 +7,7 @@ export function BottomNav() {
   const { pathname } = useLocation();
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 flex border-t border-gray-100 bg-white px-2 py-1">
+    <nav className="fixed inset-x-0 bottom-0 flex border-t border-gray-100 bg-white px-2 pt-1 pb-[calc(0.25rem+env(safe-area-inset-bottom))]">
       {navigationItems.map((item) => {
         const { to, label, icon: Icon } = item;
         const isActive = isNavItemActive(item, pathname);
