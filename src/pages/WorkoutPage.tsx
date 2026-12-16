@@ -3,7 +3,14 @@ import { format } from "date-fns";
 import { Plus, X } from "lucide-react";
 import { Link, useNavigate } from "react-router";
 
-import { ApiError, apiPost, type ActivityType, type ExerciseFamily, type Variation } from "../api";
+import {
+  ApiError,
+  apiPost,
+  type ActivityType,
+  type ExerciseFamily,
+  type Variation,
+  type WorkoutCreate,
+} from "../api";
 import { useExerciseFamilies } from "../hooks/useExerciseFamilies";
 import { activityLabels, loadLabels } from "../utils/labels";
 import {
@@ -22,6 +29,7 @@ const fieldClass = "w-full rounded-xl border border-border bg-surface px-3 py-2.
 
 export function WorkoutPage() {
   const { state, retry } = useExerciseFamilies();
+  const navigate = useNavigate();
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
@@ -53,23 +61,53 @@ export function WorkoutPage() {
         </div>
       )}
 
-      {state.status === "ready" && <WorkoutForm families={state.families} />}
+      {state.status === "ready" && (
+        <WorkoutForm
+          families={state.families}
+          initialDraft={blankWorkout}
+          submitLabel="Save workout"
+          cancelTo="/dashboard"
+          onSave={async (body) => {
+            await apiPost("/workouts", body);
+            void navigate("/workouts");
+          }}
+        />
+      )}
     </div>
   );
 }
 
-function WorkoutForm({ families }: { families: ExerciseFamily[] }) {
-  const navigate = useNavigate();
-  const variations = useMemo(
-    () => new Map(families.flatMap((family) => family.variations).map((v) => [v.id, v])),
-    [families],
-  );
-  const [workout, setWorkout] = useState<WorkoutDraft>(() => ({
+function blankWorkout(): WorkoutDraft {
+  return {
     date: format(new Date(), "yyyy-MM-dd"),
     activityType: "strength_training",
     notes: "",
     exercises: [newExercise()],
-  }));
+  };
+}
+
+type WorkoutFormProps = {
+  families: ExerciseFamily[];
+  /** Called once, when the form first renders. */
+  initialDraft: () => WorkoutDraft;
+  submitLabel: string;
+  cancelTo: string;
+  /** Sends the workout; the form shows the error if it throws. */
+  onSave: (body: WorkoutCreate) => Promise<void>;
+};
+
+export function WorkoutForm({
+  families,
+  initialDraft,
+  submitLabel,
+  cancelTo,
+  onSave,
+}: WorkoutFormProps) {
+  const variations = useMemo(
+    () => new Map(families.flatMap((family) => family.variations).map((v) => [v.id, v])),
+    [families],
+  );
+  const [workout, setWorkout] = useState<WorkoutDraft>(initialDraft);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -98,8 +136,7 @@ function WorkoutForm({ families }: { families: ExerciseFamily[] }) {
 
     setSaving(true);
     try {
-      await apiPost("/workouts", toWorkoutCreate(workout, variations));
-      void navigate("/workouts");
+      await onSave(toWorkoutCreate(workout, variations));
     } catch (caught) {
       setError(
         caught instanceof ApiError && caught.detail
@@ -184,9 +221,9 @@ function WorkoutForm({ families }: { families: ExerciseFamily[] }) {
           disabled={saving}
           className="cursor-pointer rounded-xl bg-lime-400 px-4 py-2.5 text-sm font-semibold hover:bg-lime-300 disabled:cursor-wait disabled:opacity-60"
         >
-          {saving ? "Saving…" : "Save workout"}
+          {saving ? "Saving…" : submitLabel}
         </button>
-        <Link to="/dashboard" className="text-sm font-semibold text-text-secondary">
+        <Link to={cancelTo} className="text-sm font-semibold text-text-secondary">
           Cancel
         </Link>
       </div>
