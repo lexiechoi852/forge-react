@@ -1,10 +1,14 @@
 import { authClient } from "./auth";
+import { joinUrl } from "./utils/url";
 
-const apiUrl: string | undefined = import.meta.env.VITE_API_URL;
+const configuredApiUrl: string | undefined = import.meta.env.VITE_API_URL;
 
-if (!apiUrl) {
+if (!configuredApiUrl) {
   throw new Error("VITE_API_URL is not set. Add it to .env, for example http://localhost:8000.");
 }
+
+// Checked above, so a plain string from here on, including inside functions.
+const apiUrl: string = configuredApiUrl;
 
 export type ActivityType = "strength_training" | "bouldering" | "badminton";
 
@@ -141,7 +145,7 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   const headers = new Headers(init.headers);
   headers.set("Authorization", `Bearer ${token}`);
 
-  const response = await fetch(`${apiUrl}${path}`, { ...init, headers });
+  const response = await fetch(joinUrl(apiUrl, path), { ...init, headers });
   if (!response.ok) {
     throw new ApiError(
       response.status,
