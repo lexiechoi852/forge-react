@@ -6,7 +6,7 @@ import { ChevronRight, Dot, Plus } from "lucide-react";
 import type { Workout } from "../api";
 import { authClient } from "../auth";
 import { useWorkouts } from "../hooks/useWorkouts";
-import { formatCount } from "../utils/format";
+import { firstName, formatCount } from "../utils/format";
 import { getGreeting } from "../utils/greetings";
 import { activityLabels } from "../utils/labels";
 import { countSets, weeklySummary } from "../utils/workoutStats";
@@ -15,7 +15,6 @@ const RECENT_LIMIT = 3;
 
 export function DashboardPage() {
   const { data } = authClient.useSession();
-  const firstName = data?.user.name.split(" ")[0] || "there";
   const { state, retry } = useWorkouts();
 
   return (
@@ -24,13 +23,13 @@ export function DashboardPage() {
         <div className="flex flex-col gap-2 min-w-0 flex-1">
           <p className="text-text-secondary">{format(new Date(), "EEE, MMM d, yyyy")}</p>
           <p className="text-text-primary text-2xl sm:text-3xl font-bold">
-            {getGreeting()}, {firstName}
+            {getGreeting()}, {firstName(data?.user?.name)}
           </p>
         </div>
         <div className="size-11 shrink-0 overflow-hidden rounded-full">
           <Avatar
             size={44}
-            name={data?.user.id ?? ""}
+            name={data?.user?.id ?? ""}
             colors={["#f1d989", "#3e3932", "#0fbab7", "#000c0c", "#e2e3a9"]}
             variant="beam"
           />
