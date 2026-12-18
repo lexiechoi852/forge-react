@@ -12,7 +12,13 @@ import {
   type WorkoutCreate,
 } from "../api";
 import { useExerciseFamilies } from "../hooks/useExerciseFamilies";
+import { useWorkouts } from "../hooks/useWorkouts";
 import { activityLabels, loadLabels } from "../utils/labels";
+import {
+  describeLastPerformance,
+  findLastPerformance,
+  type LastPerformance,
+} from "../utils/lastPerformance";
 import {
   chooseVariation,
   newExercise,
@@ -94,6 +100,8 @@ type WorkoutFormProps = {
   cancelTo: string;
   /** Sends the workout; the form shows the error if it throws. */
   onSave: (body: WorkoutCreate) => Promise<void>;
+  /** When editing: the workout itself, so it is not shown as its own "last time". */
+  excludeWorkoutId?: string;
 };
 
 export function WorkoutForm({
@@ -102,7 +110,10 @@ export function WorkoutForm({
   submitLabel,
   cancelTo,
   onSave,
+  excludeWorkoutId,
 }: WorkoutFormProps) {
+  // Your history, for each exercise's "last time". The form works without it.
+  const { state: history } = useWorkouts();
   const variations = useMemo(
     () => new Map(families.flatMap((family) => family.variations).map((v) => [v.id, v])),
     [families],
@@ -110,6 +121,16 @@ export function WorkoutForm({
   const [workout, setWorkout] = useState<WorkoutDraft>(initialDraft);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+
+  /** undefined while history is unavailable (the line is hidden); null if never done. */
+  function lastTimeFor(variation: Variation | undefined): LastPerformance | null | undefined {
+    if (!variation || history.status !== "ready") return undefined;
+    return findLastPerformance(history.workouts, variation.id, {
+      // A cleared date field should not hide every earlier workout.
+      onOrBefore: workout.date || "9999-12-31",
+      excludeWorkoutId,
+    });
+  }
 
   function update(change: Partial<WorkoutDraft>) {
     setWorkout((current) => ({ ...current, ...change }));
@@ -182,6 +203,7 @@ export function WorkoutForm({
           number={index + 1}
           families={families}
           variation={variations.get(exercise.variationId)}
+          lastTime={lastTimeFor(variations.get(exercise.variationId))}
           canRemove={workout.exercises.length > 1}
           onChange={(change) => updateExercise(exercise.key, change)}
           onRemove={() =>
@@ -236,6 +258,7 @@ type ExerciseFieldsProps = {
   number: number;
   families: ExerciseFamily[];
   variation: Variation | undefined;
+  lastTime: LastPerformance | null | undefined;
   canRemove: boolean;
   onChange: (change: (exercise: ExerciseDraft) => ExerciseDraft) => void;
   onRemove: () => void;
@@ -246,6 +269,7 @@ function ExerciseFields({
   number,
   families,
   variation,
+  lastTime,
   canRemove,
   onChange,
   onRemove,
@@ -360,6 +384,10 @@ function ExerciseFields({
         </label>
       </div>
 
+      {variation && lastTime !== undefined && (
+        <LastTimeLine lastTime={lastTime} variation={variation} />
+      )}
+
       <fieldset className="min-w-0">
         <legend className="mb-2 text-sm font-semibold">Sets</legend>
         <div className="flex flex-col gap-2">
@@ -430,5 +458,24 @@ function ExerciseFields({
         </button>
       </fieldset>
     </section>
+  );
+}
+
+function LastTimeLine({
+  lastTime,
+  variation,
+}: {
+  lastTime: LastPerformance | null;
+  variation: Variation;
+}) {
+  if (!lastTime) {
+    return <p className="text-sm text-text-secondary">First time logging this exercise.</p>;
+  }
+  const text = describeLastPerformance(lastTime, variation.tracking_type);
+  return (
+    <p className="text-sm text-text-secondary">
+      <span className="font-semibold text-text-primary">Last time</span> · {text.date}
+      {text.equipment && ` · ${text.equipment}`} · {text.sets}
+    </p>
   );
 }

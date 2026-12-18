@@ -82,6 +82,7 @@ function EditForm({ workout, families, workoutPath }: EditFormProps) {
     <WorkoutForm
       families={families}
       initialDraft={() => fromWorkout(workout, families)}
+      excludeWorkoutId={workout.id}
       submitLabel="Save changes"
       cancelTo={workoutPath}
       onSave={async (body) => {
