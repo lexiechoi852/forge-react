@@ -1,5 +1,6 @@
 import { format, parseISO } from "date-fns";
 import Avatar from "boring-avatars";
+import { useState } from "react";
 import { Link } from "react-router";
 import { ChevronRight, Dot, Plus } from "lucide-react";
 
@@ -16,14 +17,16 @@ const RECENT_LIMIT = 3;
 export function DashboardPage() {
   const { data } = authClient.useSession();
   const { state, retry } = useWorkouts();
+  // Read the clock once when the page opens, not on every render.
+  const [now] = useState(() => new Date());
 
   return (
     <div className="flex flex-col gap-4">
       <header className="flex items-end">
         <div className="flex flex-col gap-2 min-w-0 flex-1">
-          <p className="text-text-secondary">{format(new Date(), "EEE, MMM d, yyyy")}</p>
+          <p className="text-text-secondary">{format(now, "EEE, MMM d, yyyy")}</p>
           <p className="text-text-primary text-2xl sm:text-3xl font-bold">
-            {getGreeting()}, {firstName(data?.user?.name)}
+            {getGreeting(now)}, {firstName(data?.user?.name)}
           </p>
         </div>
         <div className="size-11 shrink-0 overflow-hidden rounded-full">
