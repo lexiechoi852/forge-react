@@ -2,6 +2,7 @@ import { useState, type SubmitEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { authClient, authErrorMessage } from "../auth";
 import { readField } from "../utils/form";
+import { signUpOpen } from "../utils/signUp";
 
 const fieldClass = "w-full rounded-xl border border-border bg-surface px-3 py-2.5 font-normal";
 
@@ -64,12 +65,14 @@ export function SignInPage() {
             {submitting ? "Signing in…" : "Sign in"}
           </button>
         </form>
-        <p className="text-sm text-text-secondary">
-          New here?{" "}
-          <Link to="/sign-up" className="font-semibold text-text-primary underline">
-            Create an account
-          </Link>
-        </p>
+        {signUpOpen && (
+          <p className="text-sm text-text-secondary">
+            New here?{" "}
+            <Link to="/sign-up" className="font-semibold text-text-primary underline">
+              Create an account
+            </Link>
+          </p>
+        )}
       </div>
     </div>
   );

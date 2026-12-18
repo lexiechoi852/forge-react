@@ -9,13 +9,18 @@ import { SignInPage } from "./pages/SignInPage";
 import { SignUpPage } from "./pages/SignUpPage";
 import { WorkoutDetailPage } from "./pages/WorkoutDetailPage";
 import { WorkoutPage } from "./pages/WorkoutPage";
+import { signUpOpen } from "./utils/signUp";
 
 const router = createBrowserRouter([
   {
     element: <AuthGate allow="signed-out" />,
     children: [
       { path: "/sign-in", element: <SignInPage /> },
-      { path: "/sign-up", element: <SignUpPage /> },
+      {
+        path: "/sign-up",
+        // Closed builds send old links to sign-in instead of a dead page.
+        element: signUpOpen ? <SignUpPage /> : <Navigate to="/sign-in" replace />,
+      },
     ],
   },
   {
